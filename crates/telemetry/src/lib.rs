@@ -4,6 +4,10 @@
 //! `protocol` holds wire contracts and capability traits; `domain` (one module per
 //! telemetry capability) and `service` (recording/persistence/delivery shared by all)
 //! arrive separately, once built.
+//!
+//! `local_inspection` is the opt-in loopback delivery transport.
+#[cfg(feature = "local-inspection")]
+pub mod local_inspection;
 pub mod protocol;
 
 pub use protocol::error::CoreError;

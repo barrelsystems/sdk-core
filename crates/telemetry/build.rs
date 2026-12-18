@@ -18,6 +18,18 @@ fn main() {
     let file_descriptors = protox::compile(protos, ["proto"]).expect("compile proto/");
 
     // Upstream proto comments contain example snippets rustdoc would run as doctests.
+    #[cfg(feature = "json")]
+    {
+        let mut json = pbjson_build::Builder::new();
+        // Empty OTLP arrays remain explicit for consumers that enumerate log records.
+        json.emit_fields();
+        for file in &file_descriptors.file {
+            json.register_file_descriptor(file.clone());
+        }
+        json.build(&[".barrel.telemetry.v1", ".opentelemetry.proto"])
+            .expect("generate protobuf JSON");
+    }
+
     prost_build::Config::new()
         .disable_comments(["."])
         .compile_fds(file_descriptors)
