@@ -7,20 +7,29 @@ license.workspace = true
 description = "Shared native telemetry engine for Barrel's SDKs."
 build = "build.rs"
 
+[features]
+default = []
+local-inspection = ["dep:ureq", "dep:serde_json"]
+json = ["dep:pbjson", "dep:pbjson-build"]
+
 [dependencies]
 # Real OTLP wire encoding (metrics/logs/spans); generated at build time from
 # proto/*.proto (see build.rs) — the .proto files are the canonical schema.
 prost = { version = "0.13", default-features = false, features = ["derive"] }
+pbjson = { version = "0.9", optional = true }
 serde.workspace = true
+serde_json = { version = "1", optional = true }
 serde_with = { version = "3", default-features = false, features = ["macros"] }
 thiserror.workspace = true
 uuid.workspace = true
+ureq = { version = "3.6", default-features = false, optional = true }
+
+[dev-dependencies]
+serde_json = "1"
 
 [build-dependencies]
 # Pure-Rust protoc replacement: compiles proto/*.proto to a FileDescriptorSet
 # without requiring a system `protoc` binary on every developer/CI machine.
 protox = "0.9"
 prost-build = { version = "0.14", default-features = false }
-
-[dev-dependencies]
-serde_json = "1"
+pbjson-build = { version = "0.9", optional = true }
