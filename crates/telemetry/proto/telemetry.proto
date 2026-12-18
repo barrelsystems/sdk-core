@@ -1,0 +1,37 @@
+// The Barrel-proprietary wire envelope: batch/context/capture metadata
+// wrapping real, nested OTLP ResourceMetrics/ResourceLogs/ResourceSpans
+// payloads, vendored unchanged under opentelemetry/ (see UPSTREAM there).
+// Only those nested payloads are standard-OTLP-tooling-compatible; this
+// envelope is not. Field numbers are load-bearing for every decoder.
+syntax = "proto3";
+
+package barrel.telemetry.v1;
+
+import "opentelemetry/proto/metrics/v1/metrics.proto";
+import "opentelemetry/proto/logs/v1/logs.proto";
+import "opentelemetry/proto/trace/v1/trace.proto";
+
+// Mirrors protocol::model::ObservationContext exactly: no field here that
+// isn't also a field there, and no capability-specific field in either
+// until that capability actually lands.
+message WireContext {
+  string installation_id = 1;
+  string session_id = 2;
+  string channel = 3;
+  string observed_version = 4;
+  string framework = 5;
+  string sdk_version = 6;
+  string platform = 7;
+  string arch = 8;
+}
+
+message TelemetryBatch {
+  reserved 5;
+
+  uint32 protocol_version = 1;
+  string batch_id = 2;
+  WireContext context = 3;
+  repeated opentelemetry.proto.metrics.v1.ResourceMetrics resource_metrics = 4;
+  repeated opentelemetry.proto.logs.v1.ResourceLogs resource_logs = 6;
+  repeated opentelemetry.proto.trace.v1.ResourceSpans resource_spans = 7;
+}
